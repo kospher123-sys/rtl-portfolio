@@ -20,6 +20,8 @@ kospher123@naver.com
 
 `SystemVerilog` `VCS / Verdi` `RISC-V GCC`
 
+→ [**검증 보고서 PDF (209장)**](./docs/rv32i_instruction_verification_report.pdf)
+
 ### 2. [RV32I + AMBA APB — 멀티 사이클 확장과 SoC 구성](./projects/02-rv32i-apb-soc)
 
 단일 사이클 CPU를 5상태 FSM 멀티 사이클로 재설계하고, CPU와 메모리 사이에 **APB 버스**를 넣어

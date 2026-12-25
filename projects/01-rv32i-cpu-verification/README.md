@@ -6,6 +6,7 @@
 | 결과 | **103 / 103 PASS** |
 | 코드 · 전체 자료 | [verilog_claude / showcase/rv32i_cpu](https://github.com/kospher123-sys/verilog_claude/tree/main/showcase/rv32i_cpu) |
 | 설계 과정 기록 | [20261203_rv32i](https://github.com/kospher123-sys/verilog_claude/tree/main/20261203_rv32i) — 날짜별 CHANGELOG |
+| 검증 보고서 | [**RV32I 명령어 검증 보고서 (PDF, 209장)**](../../docs/rv32i_instruction_verification_report.pdf) |
 
 직접 설계한 RV32I 단일 사이클 CPU 위에서, 명령어 형식별 시나리오 103개를 C·어셈블리로 작성하고
 기계어로 바꿔 실행한 뒤 **파형에서 값을 하나씩 대조**한 검증 프로젝트입니다.
@@ -63,7 +64,8 @@ B·J는 **실제로 실행된 명령어에만 마커를 두어**, 건너뛴 줄�
 ### 반복문 시나리오
 ![loop 파형](img/wave_loop.png)
 
-→ 전체 파형 캡처와 마커 목록: [showcase/rv32i_cpu/docs](https://github.com/kospher123-sys/verilog_claude/tree/main/showcase/rv32i_cpu/docs)
+→ **[전체 검증 보고서 (PDF, 209장)](../../docs/rv32i_instruction_verification_report.pdf)** — 형식별 파형 분석 전체
+→ 파형 캡처 원본과 마커 목록: [showcase/rv32i_cpu/docs](https://github.com/kospher123-sys/verilog_claude/tree/main/showcase/rv32i_cpu/docs)
 
 ## 발견한 결함
 
