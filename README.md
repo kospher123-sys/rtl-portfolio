@@ -1,41 +1,46 @@
-# RTL Design & Verification Portfolio
+# RTL 설계 · 검증 포트폴리오
 
-고근영 | Verilog · SystemVerilog 기반 RTL 설계 및 검증
+**고근영** · Verilog / SystemVerilog 기반 RTL 설계 및 검증
+한국해양대학교 전기전자공학전공 (2025.08 졸업)
+AI시스템반도체설계 과정 수료 예정 — 대한상공회의소 서울기술교육센터 (2026.09 ~ 2027.03)
 kospher123@naver.com
 
-AI시스템반도체설계 과정(대한상공회의소 서울기술교육센터, 2026.09~2027.03)에서 수행한
-설계·검증 프로젝트를 정리한 저장소입니다.
-일자별 실습 이력은 [verilog_claude](https://github.com/kospher123-sys/verilog_claude)에 있습니다.
+> 이 저장소는 **완성 프로젝트의 요약**입니다.
+> 날짜별 실습 이력과 전체 코드는 [**verilog_claude**](https://github.com/kospher123-sys/verilog_claude)에 있습니다 — 실습 폴더 30개, 제출 과제 18건.
 
 ---
 
 ## 프로젝트
 
-### 1. [RV32I CPU 설계 및 명령어 단위 검증](./projects/01-rv32i-cpu)
-RISC-V RV32I 정수 명령어 집합 기반 CPU를 단일 사이클로 설계하고, 명령어별 검증
-시나리오로 전수 검증한 뒤 5상태 FSM 멀티 사이클 구조로 확장했습니다.
-검증 과정에서 ALU 결함 3건과 분기 명령어 결함 1건을 발견해 수정했습니다.
+### 1. [RV32I Single-Cycle CPU — 명령어 103개 파형 검증](./projects/01-rv32i-cpu-verification)
 
-`SystemVerilog` `Vivado / Xsim` `VCS / Verdi` `RISC-V ISA`
+직접 설계한 RV32I CPU 위에서 명령어 형식별 시나리오 **103개**를 C·어셈블리로 작성하고,
+기계어로 변환해 VCS로 실행한 뒤 Verdi 파형에서 레지스터·메모리·PC 값을 하나씩 대조했습니다.
+**103 / 103 PASS**, 검증 중 `jalr` 목적지 주소의 `& ~1` 마스킹 누락을 발견해 RTL을 수정했습니다.
 
-<!-- TODO: 파형 캡처 1장 -->
+`SystemVerilog` `VCS / Verdi` `RISC-V GCC`
 
-### 2. [SystemVerilog 검증환경 및 UVM 테스트벤치](./projects/02-sv-uvm-verification)
-counter, SRAM, FIFO, UART 등 DUT별로 class 기반 테스트벤치(generator · driver ·
-monitor · scoreboard)를 설계하고, SRAM DUT를 대상으로 UVM 구조로 확장했습니다.
-자체 작성 버전과 표준 구조를 비교해 잘못 이해하고 있던 개념을 정리했습니다.
+### 2. [RV32I + AMBA APB — 멀티 사이클 확장과 SoC 구성](./projects/02-rv32i-apb-soc)
 
-`SystemVerilog` `UVM` `VCS / Verdi` `Vivado / Xsim`
+단일 사이클 CPU를 5상태 FSM 멀티 사이클로 재설계하고, CPU와 메모리 사이에 **APB 버스**를 넣어
+주소로 주변장치를 선택하는 구조로 바꿨습니다. GPO·GPI Completer를 붙여 Basys-3에서
+**C 프로그램이 버스를 거쳐 스위치를 읽고 LED를 제어**하는 것까지 확인했습니다.
 
-<!-- TODO: UVM 계층 구조도 또는 파형 캡처 1장 -->
+`SystemVerilog` `AMBA APB` `C` `Vivado` `Basys-3`
 
-### 3. [센서 데이터 UART·FIFO 전송 시스템](./projects/03-sensor-uart-fifo)
-HC-SR04 초음파 센서와 DHT11 온습도 센서의 데이터를 수집해 FIFO 버퍼를 거쳐
-UART로 PC에 전송하고, 동시에 FND에 표시하는 시스템을 Basys-3에 구현했습니다.
+### 3. [센서 · UART 통합 시스템](./projects/03-sensor-uart-system)
 
-`Verilog HDL` `Vivado` `Basys-3` `UART / FIFO / FSM`
+스톱워치/시계 + 초음파(HC-SR04) + 온습도(DHT11) + UART 양방향 통신을 **하나의 top module로 통합**했습니다.
+버튼으로도 UART 명령으로도 같은 기능을 제어합니다. RTL 24개 파일, top 아래 19개 블록.
 
-<!-- TODO: 보드 동작 사진 또는 시리얼 출력 캡처 1장 -->
+`Verilog` `Vivado / xsim` `Basys-3`
+
+### 4. [SystemVerilog 검증환경 구축](./projects/04-systemverilog-verification)
+
+DUT별로 class 기반 테스트벤치(generator · driver · monitor · scoreboard)를 설계하고 UVM으로 확장했습니다.
+직접 설계한 FIFO는 소프트웨어 큐를 레퍼런스 모델로 두고 대조해 **검사 2542건, 불일치 0건**을 확인했습니다.
+
+`SystemVerilog` `UVM` `Vivado / xsim`
 
 ---
 
@@ -43,23 +48,18 @@ UART로 PC에 전송하고, 동시에 FND에 표시하는 시스템을 Basys-3�
 
 | 분류 | 내용 |
 |---|---|
-| 설계 | Verilog HDL, SystemVerilog, FSM, RISC-V RV32I, AMBA APB, UART, FIFO, SRAM |
-| 검증 | class 기반 TB (driver · monitor · scoreboard), UVM, 검증 시나리오 설계 |
-| 툴 | Vivado, Xsim, VCS, Verdi, MobaXterm, Git/GitHub |
-| 보드 | Basys-3 (Artix-7) |
+| 설계 | Verilog HDL, SystemVerilog, FSM, RISC-V RV32I (단일 · 멀티 사이클), AMBA APB, UART, FIFO, SRAM |
+| 검증 | class 기반 TB (generator · driver · monitor · scoreboard), UVM, 레퍼런스 모델 대조, 명령어 단위 시나리오 설계 |
+| 툴 | Vivado · xsim, VCS · Verdi, MobaXterm, RISC-V GCC, Git |
+| 보드 | Basys-3 (xc7a35tcpg236-1) |
 | 기타 | C, Python, RISC-V Assembly |
 
 ---
 
-## 저장소 구조
+## 작업 방식
 
-```
-projects/
-  01-rv32i-cpu/              설계 의도 · 검증 방법 · 발견한 결함 · 코드
-  02-sv-uvm-verification/
-  03-sensor-uart-fifo/
-docs/                        발표자료 · 검증 보고서
-```
+코드를 고칠 때마다 `versions/`에 사본을 남기고 **증상 / 원인 / 수정 / 배운 점** 네 항목으로
+CHANGELOG에 기록합니다. 챕터가 끝나면 가치 있는 항목을 폴더 README의 "배운 점"으로 승격하고,
+완성 프로젝트를 스냅샷으로 복제합니다.
 
-각 프로젝트 폴더의 README에 **설계 목표 → 구조 → 검증 방법 → 발견한 결함 → 배운 점**
-순서로 정리되어 있습니다.
+→ [운영 수칙](https://github.com/kospher123-sys/verilog_claude/tree/main/docs/operations.md) · [구조 결정 기록](https://github.com/kospher123-sys/verilog_claude/tree/main/docs/decisions.md)
