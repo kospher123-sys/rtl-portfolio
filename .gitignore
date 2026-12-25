@@ -1,0 +1,29 @@
+# Vivado
+*.jou
+*.log
+*.str
+*.wdb
+*.wcfg
+*.xpr
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.srcs/**/ipshared/
+.Xil/
+xsim.dir/
+
+# VCS / Verdi
+csrc/
+simv*
+*.daidir/
+ucli.key
+*.fsdb
+verdiLog/
+novas.*
+DVEfiles/
+
+# OS
+.DS_Store
+Thumbs.db
