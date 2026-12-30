@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | 언어 · 도구 | SystemVerilog · UVM · Vivado / xsim · VCS / Verdi |
-| 코드 | [counter_sv](https://github.com/kospher123-sys/verilog_claude/tree/main/20261106_counter_sv) · [sram_sv](https://github.com/kospher123-sys/verilog_claude/tree/main/20261109_sram_sv) · [fifo_sv](https://github.com/kospher123-sys/verilog_claude/tree/main/20261110_fifo_sv) · [uart_sv](https://github.com/kospher123-sys/verilog_claude/tree/main/20261111_uart_sv) · [uvm](https://github.com/kospher123-sys/verilog_claude/tree/main/20261125_uvm) |
+| 코드 | [counter_sv](https://github.com/kospher123-sys/verilog_claude/tree/main/20261106_counter_sv) · [sram_sv](https://github.com/kospher123-sys/verilog_claude/tree/main/20261109_sram_sv) · [fifo_sv](https://github.com/kospher123-sys/verilog_claude/tree/main/20261110_fifo_sv) · [uart_sv](https://github.com/kospher123-sys/verilog_claude/tree/main/20261111_uart_sv) · [uvm](https://github.com/kospher123-sys/verilog_claude/tree/main/20261125_uvm) · [fnd UVM](https://github.com/kospher123-sys/verilog_claude/tree/main/20261223_rv32i_apb_soc/tb) |
 
 DUT별로 class 기반 테스트벤치를 직접 설계하고 UVM 구조로 확장한 기록입니다.
 문법을 먼저 외우는 대신 간단한 DUT부터 시작해 구조를 늘려 가는 방식으로 진행했습니다.
@@ -18,6 +18,7 @@ DUT별로 class 기반 테스트벤치를 직접 설계하고 UVM 구조로 확�
 | SRAM (`ram_ip_sv`) | class TB + interface | UVM 확장의 기준 DUT |
 | `fifo_sv` | **RTL부터 직접 설계** + 레퍼런스 모델 검증 | 검사 2542건, 불일치 0건 |
 | UART TX / RX | RTL 직접 설계, TB 백지 재작성 복습 | UVM 적용 대상 |
+| `fnd_controller` | **직접 설계한 APB Completer 를 UVM 으로 검증** | 테스트 18개 + 회귀 |
 
 ## FIFO — 레퍼런스 모델로 검증
 
@@ -61,6 +62,37 @@ uvm_test_uart
 - ```uvm_analysis_imp_decl(_in)``` / `(_out)` 매크로로 scoreboard가 입력과 출력을
   **서로 다른 포트로** 받게 했습니다. 입출력 시점이 다르기 때문에 필요합니다.
 
+## FND Controller — 설계한 블록을 직접 검증
+
+[APB SoC 팀 프로젝트](../02-rv32i-apb-soc)에서 담당해 설계한 `fnd_controller` 를
+대상으로 UVM 환경을 구성했습니다. **설계와 검증을 같은 블록으로 한 바퀴 돈 사례**입니다.
+
+```
+fnd_uvm_pkg
+├── fnd_if · fnd_item          APB 인터페이스 · 트랜잭션
+├── fnd_ref_model              레퍼런스 모델
+├── fnd_driver · fnd_monitor   SETUP/ACCESS 구동 · 버스와 7-seg 출력 관측
+├── fnd_scoreboard · fnd_env
+├── fnd_seq_lib                시퀀스
+└── fnd_test_lib               테스트 18개 + test_regression
+```
+
+| 그룹 | 테스트 | 보는 것 |
+|---|---|---|
+| t0 | `reset` · `reset_wr` · `async_reset` | 리셋값, 쓰기 도중 리셋, 비동기 리셋 |
+| t1 | `basic` · `bank_cross` · `lane` · `walking` · `unused_bits` · `reset_rewrite` · `proto_viol` | 레지스터 접근, 뱅크 경계, 바이트 레인, 워킹 1, 미사용 비트, 프로토콜 위반 |
+| t2 · t3 | `protocol` · `addr` | APB 규약, 주소 디코드 |
+| t4 | `set_switch` · `tearing` | 표시 세트 전환과 전환 중 찢김 |
+| t5 ~ t8 | `font` · `dp` · `onoff` · `timebase` | 폰트 변환, DP, 전체 소등, 스캔 타이밍 |
+
+**`tearing` 이 이 DUT 고유의 테스트입니다.** FND 는 버스 쓰기가 멈춰도 출력이 계속
+돌아가므로, 표시 세트를 바꾸는 순간 **이전 세트와 다음 세트가 한 화면에 섞인 프레임**이
+나올 수 있습니다. 값을 핀에 그대로 꽂는 GPO 에는 존재하지 않는 고장 모드라,
+**DUT 의 성격이 테스트 목록을 정한다**는 것을 다시 확인한 지점이었습니다.
+
+회귀를 돌릴 수 있게 하려고 **설계 쪽에 파라미터를 넣었습니다** —
+`DIV` 125,000 → 10, `SCANS` 200 → 4. 실제 스캔 주기로는 테스트 18개가 끝나지 않습니다.
+
 ## 검증환경 구조를 이해하기 위해 따로 확인한 것
 
 **monitor에서 입력용·출력용 mailbox를 분리하는 이유.** 입력은 start 시점, 출력은 전송 완료
@@ -84,3 +116,6 @@ UVM의 `analysis_imp_decl`이 같은 문제를 표준 방식으로 푼 것입니
 - **통과한 설계에도 리뷰할 거리가 남습니다.** FIFO는 2542건 전부 통과했지만, 인터페이스
   계약 관점에서 보면 고칠 것이 6건 있었습니다.
 - 수업 코드를 보지 않고 백지에서 다시 작성해 보면 이해한 범위와 외운 범위가 바로 갈립니다.
+- **회귀가 돌아가게 만드는 것도 설계의 일부입니다.** FND 는 스캔 주기를 그대로 두면
+  테스트 하나도 끝나지 않습니다. 검증이 쓸 수 있도록 파라미터를 열어 두는 판단을
+  설계 단계에서 해야 했습니다.

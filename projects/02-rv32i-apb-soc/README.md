@@ -4,8 +4,8 @@
 |---|---|
 | 언어 · 도구 | SystemVerilog · C · VCS / Verdi · Vivado |
 | 보드 | Basys-3 |
-| 상태 | **보드 동작 확인** — 스위치 입력 → LED 출력 |
-| 코드 | [20261216_rv32i_multi](https://github.com/kospher123-sys/verilog_claude/tree/main/20261216_rv32i_multi) · [20261217_rv32i_m_apb](https://github.com/kospher123-sys/verilog_claude/tree/main/20261217_rv32i_m_apb) · [20261222_rv32i_apb](https://github.com/kospher123-sys/verilog_claude/tree/main/20261222_rv32i_apb) |
+| 상태 | **팀 프로젝트 발표 완료** (2026-12-29) — Completer 6종 SoC |
+| 코드 | [20261216_rv32i_multi](https://github.com/kospher123-sys/verilog_claude/tree/main/20261216_rv32i_multi) · [20261217_rv32i_m_apb](https://github.com/kospher123-sys/verilog_claude/tree/main/20261217_rv32i_m_apb) · [20261222_rv32i_apb](https://github.com/kospher123-sys/verilog_claude/tree/main/20261222_rv32i_apb) · [20261223_rv32i_apb_soc](https://github.com/kospher123-sys/verilog_claude/tree/main/20261223_rv32i_apb_soc) |
 
 단일 사이클 CPU를 멀티 사이클로 재설계하고, CPU와 메모리 사이에 **APB 버스**를 넣어
 주변장치를 주소로 선택하는 구조로 확장한 작업입니다.
@@ -62,6 +62,58 @@ while (1) {
 
 → 전체 소스: [sw/gpio_blink.c](https://github.com/kospher123-sys/verilog_claude/tree/main/20261222_rv32i_apb/sw/gpio_blink.c)
 
+## 4단계 — 팀 프로젝트 SoC (4인, 2026-12-29 발표)
+
+Completer 를 **6개**로 늘려 SoC 를 구성했습니다. 4인 팀 프로젝트입니다.
+
+| 팀원 | 담당 |
+|---|---|
+| 김성은 | CPU · APB — 멀티사이클 CPU 검증, APB 프로토콜 |
+| 이종혁 | GPIO — 양방향 GPIO 설계 · 검증, `rv32i_top` 통합 |
+| **본인** | **FND — Controller 설계, 4-Digit 표시 제어 · 검증** |
+| 박건대 | UART · FIFO — TX/RX 및 FIFO 설계 · 검증 |
+
+| PSELx | 주소 | 모듈 | 보드 |
+|---|---|---|---|
+| 0 | `0x1000_0000` | `apb_data_mem` | RAM 256 B |
+| 1 · 2 | `0x2000_0000` · `0x2000_1000` | `apb_gpo` · `apb_gpi` | LD0~7 · SW0~7 |
+| 3 | `0x2000_2000` | `apb_gpio` | LD8~11 · SW8~11 |
+| **4** | **`0x2000_3000`** | **`fnd_controller`** | **7-segment** |
+| 5 | `0x2000_4000` | `apb_uart` | PC 터미널 |
+
+### 담당 — FND Controller
+
+```
+fnd_controller
+├── reg_file          APB 레지스터 (DDR · ODR)
+├── dp_control_unit   DP 위치 · 점멸
+├── fnd_timebase      #(DIV, SCANS) 스캔 타이밍
+├── decoder_2x4       자릿수 선택 → fnd_com
+├── mux_4x1           ascii 32bit 중 현재 자릿수
+└── ascii_BCD         ASCII → 7-seg 폰트
+```
+
+**앞선 Completer 와 성격이 다릅니다.** GPO 는 `ODR` 값을 핀에 그대로 꽂아
+버스 쓰기 한 번이 핀 출력 한 번입니다. FND 는 ASCII 를 받아 **자릿수를 돌아가며
+폰트로 바꿔 계속 뿌립니다** — 버스 쓰기가 멈춰도 출력은 돌아가는,
+**상태를 가진 첫 Completer** 였습니다.
+
+- `ODR` 4워드를 내부에서 16바이트로 저장하고 각 워드를 4자리(`AN3`~`AN0`)에 매핑
+- `DDR` 한 워드에 **표시 세트 · DP 위치 · 점멸 · 전체 소등**을 모음
+  (`dp_control = {DDR[31], DDR[6:2]}`) — 레지스터를 늘리지 않으려는 선택
+- 입력을 BCD 가 아닌 **ASCII** 로 잡아 숫자(`0~9`)·문자(`A~F`)와
+  7세그먼트에서 구분되는 `H` · `L` · `P` · `U` 를 같은 경로로 처리
+
+```systemverilog
+parameter DIV   = 125_000,  // 10 at tb
+parameter SCANS = 200       // 4 at tb
+```
+
+실제 스캔 주기로는 회귀 시뮬레이션이 끝나지 않아 **TB 용으로 시간을 압축**하는
+파라미터를 설계 단계에서 넣었습니다. 이 블록의 UVM 검증 환경은
+[검증 프로젝트](../04-systemverilog-verification)에 정리했습니다 —
+**같은 블록을 설계하고 직접 검증했습니다.**
+
 ## 배운 점
 
 - **`volatile`이 없으면 동작하지 않습니다.** 컴파일러는 `*gpo_odr = 0xA5;` 다음에
@@ -73,3 +125,6 @@ while (1) {
   주소 하나로 체감한 단계였습니다.
 - CPU에 버스를 붙이면서 제어 FSM이 **외부의 `READY`를 기다려야 한다**는 점이
   설계에서 가장 크게 바뀐 부분이었습니다. 버스는 응답 시점을 CPU가 통제할 수 없습니다.
+- **버스가 생기면 Completer 는 더 이상 핀에 값을 꽂는 장치가 아닙니다.** FND 는 버스 쓰기
+  한 번을 받아 그 뒤로 계속 출력을 돌립니다. 레지스터 맵이 곧 그 장치의 사용 설명서이고,
+  그것을 정하는 일이 설계의 절반이었습니다.

@@ -27,6 +27,7 @@ kospher123@naver.com
 단일 사이클 CPU를 5상태 FSM 멀티 사이클로 재설계하고, CPU와 메모리 사이에 **APB 버스**를 넣어
 주소로 주변장치를 선택하는 구조로 바꿨습니다. GPO·GPI Completer를 붙여 Basys-3에서
 **C 프로그램이 버스를 거쳐 스위치를 읽고 LED를 제어**하는 것까지 확인했습니다.
+이어진 4인 팀 프로젝트에서 Completer를 6종으로 확장했고, **FND Controller 설계·검증**을 담당했습니다.
 
 `SystemVerilog` `AMBA APB` `C` `Vivado` `Basys-3`
 
@@ -41,6 +42,7 @@ kospher123@naver.com
 
 DUT별로 class 기반 테스트벤치(generator · driver · monitor · scoreboard)를 설계하고 UVM으로 확장했습니다.
 직접 설계한 FIFO는 소프트웨어 큐를 레퍼런스 모델로 두고 대조해 **검사 2542건, 불일치 0건**을 확인했습니다.
+APB `fnd_controller`는 **직접 설계한 블록을 UVM으로 검증**해 테스트 18개와 회귀를 구성했습니다.
 
 `SystemVerilog` `UVM` `Vivado / xsim`
 
