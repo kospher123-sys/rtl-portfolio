@@ -28,6 +28,7 @@ kospher123@naver.com
 주소로 주변장치를 선택하는 구조로 바꿨습니다. GPO·GPI Completer를 붙여 Basys-3에서
 **C 프로그램이 버스를 거쳐 스위치를 읽고 LED를 제어**하는 것까지 확인했습니다.
 이어진 4인 팀 프로젝트에서 Completer를 6종으로 확장했고, **FND Controller 설계·검증**을 담당했습니다.
+구현 단계의 **setup 슬랙 위반(WNS −0.005 ns)** 은 명령어 레지스터를 추가해 **+0.121 ns, 위반 0건**으로 해결했습니다.
 
 `SystemVerilog` `AMBA APB` `C` `Vivado` `Basys-3`
 
