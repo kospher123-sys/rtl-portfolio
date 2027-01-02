@@ -80,10 +80,10 @@ Completer 를 **6개**로 늘려 SoC 를 구성했습니다. 4인 팀 프로젝�
 
 | 팀원 | 담당 |
 |---|---|
-| 김성은 | CPU · APB — 멀티사이클 CPU 검증, APB 프로토콜 |
-| 이종혁 | GPIO — 양방향 GPIO 설계 · 검증, `rv32i_top` 통합 |
+| 팀원 A | CPU · APB — 멀티사이클 CPU 검증, APB 프로토콜 |
+| 팀원 B | GPIO — 양방향 GPIO 설계 · 검증, `rv32i_top` 통합 |
 | **본인** | **FND — Controller 설계, 4-Digit 표시 제어 · 검증** |
-| 박건대 | UART · FIFO — TX/RX 및 FIFO 설계 · 검증 |
+| 팀원 C | UART · FIFO — TX/RX 및 FIFO 설계 · 검증 |
 
 | PSELx | 주소 | 모듈 | 보드 |
 |---|---|---|---|
