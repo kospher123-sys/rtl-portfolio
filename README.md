@@ -6,7 +6,7 @@ AI시스템반도체설계 과정 수료 예정 — 대한상공회의소 서울
 kospher123@naver.com
 
 > 이 저장소는 **완성 프로젝트의 요약**입니다.
-> 날짜별 실습 이력과 전체 코드는 [**verilog_claude**](https://github.com/kospher123-sys/verilog_claude)에 있습니다 — 실습 폴더 30개, 제출 과제 18건.
+> 날짜별 실습 이력과 전체 코드는 [**verilog_claude**](https://github.com/kospher123-sys/verilog_claude)에 있습니다 — 실습 폴더 35개, 제출 과제 18건.
 
 ---
 
