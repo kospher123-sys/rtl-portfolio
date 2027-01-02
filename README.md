@@ -43,7 +43,7 @@ kospher123@naver.com
 
 DUT별로 class 기반 테스트벤치(generator · driver · monitor · scoreboard)를 설계하고 UVM으로 확장했습니다.
 직접 설계한 FIFO는 소프트웨어 큐를 레퍼런스 모델로 두고 대조해 **검사 2542건, 불일치 0건**을 확인했습니다.
-APB `fnd_controller`는 **직접 설계한 블록을 UVM으로 검증**해 테스트 18개와 회귀를 구성했습니다.
+APB `fnd_controller`는 **직접 설계한 블록을 UVM으로 검증**해 지시 테스트 T0~T9 와 제약 랜덤, 회귀를 구성했습니다.
 
 `SystemVerilog` `UVM` `Vivado / xsim`
 

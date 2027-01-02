@@ -18,7 +18,7 @@ DUT별로 class 기반 테스트벤치를 직접 설계하고 UVM 구조로 확�
 | SRAM (`ram_ip_sv`) | class TB + interface | UVM 확장의 기준 DUT |
 | `fifo_sv` | **RTL부터 직접 설계** + 레퍼런스 모델 검증 | 검사 2542건, 불일치 0건 |
 | UART TX / RX | RTL 직접 설계, TB 백지 재작성 복습 | UVM 적용 대상 |
-| `fnd_controller` | **직접 설계한 APB Completer 를 UVM 으로 검증** | 테스트 18개, 검사 12,425건 불일치 0건 |
+| `fnd_controller` | **직접 설계한 APB Completer 를 UVM 으로 검증** | 테스트 T0~T9, 검사 13,029건 불일치 0건 |
 
 ## FIFO — 레퍼런스 모델로 검증
 
@@ -74,7 +74,7 @@ fnd_uvm_pkg
 ├── fnd_driver · fnd_monitor   SETUP/ACCESS 구동 · 버스와 7-seg 출력 관측
 ├── fnd_scoreboard · fnd_env
 ├── fnd_seq_lib                시퀀스
-└── fnd_test_lib               테스트 18개 + test_regression
+└── fnd_test_lib               테스트 T0~T9 + test_regression
 ```
 
 | 그룹 | 테스트 | 보는 것 |
@@ -89,15 +89,18 @@ fnd_uvm_pkg
 
 ```
 ===== SCOREBOARD SUMMARY =====
-writes      : 305
-read  OK    : 297     ERR : 0
-output OK   : 12128   ERR : 0
+writes      : 396
+read  OK    : 331     ERR : 0
+output OK   : 12698   ERR : 0
 
 UVM_FATAL : 0    UVM_ERROR : 0    UVM_WARNING : 0
 ```
 
-t0 ~ t8 을 `test_regression` 으로 한 번에 돌려 **출력 검사 12,128건 · 되읽기 297건,
-불일치 0건**을 확인했습니다. 시뮬레이션 시간 127.6 µs.
+t0 ~ t9 를 `test_regression` 으로 한 번에 돌려 **출력 검사 12,698건 · 되읽기 331건,
+불일치 0건**을 확인했습니다. 시뮬레이션 시간 135.2 µs.
+
+`T9` 는 **제약 랜덤**입니다. T0~T8 이 직접 짠 시나리오라면 T9 는 제약 안에서 무작위로
+자극을 만들어 127.4 ~ 135.2 µs 구간을 채웁니다 — 생각하지 못한 조합을 찾는 쪽입니다.
 
 ![set 전환 중 찢김 관측](img/fnd_tearing.png)
 
