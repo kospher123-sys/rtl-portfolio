@@ -76,14 +76,15 @@ FND 에 쓰레기 값을 띄우는 대신 해당 자리를 끄도록 정했습�
 
 ## 4단계 — 팀 프로젝트 SoC (4인, 2026-12-29 발표)
 
-Completer 를 **6개**로 늘려 SoC 를 구성했습니다. 4인 팀 프로젝트입니다.
+Completer 를 **6개**로 늘려 SoC 를 구성했습니다.
+4인 팀 프로젝트이고, **제가 맡은 것은 FND 입니다.**
 
-| 팀원 | 담당 |
+| 담당 | 내용 |
 |---|---|
-| 팀원 A | CPU · APB — 멀티사이클 CPU 검증, APB 프로토콜 |
-| 팀원 B | GPIO — 양방향 GPIO 설계 · 검증, `rv32i_top` 통합 |
-| **본인** | **FND — Controller 설계, 4-Digit 표시 제어 · 검증** |
-| 팀원 C | UART · FIFO — TX/RX 및 FIFO 설계 · 검증 |
+| CPU · APB | 멀티사이클 CPU 검증, APB 프로토콜 |
+| GPIO | 양방향 GPIO 설계 · 검증, `rv32i_top` 통합 |
+| **FND** | **Controller 설계, 4-Digit 표시 제어 · 검증 — 제 담당** |
+| UART · FIFO | TX/RX 및 FIFO 설계 · 검증 |
 
 | PSELx | 주소 | 모듈 | 보드 |
 |---|---|---|---|
