@@ -62,6 +62,18 @@ while (1) {
 
 → 전체 소스: [sw/gpio_blink.c](https://github.com/kospher123-sys/verilog_claude/tree/main/20261222_rv32i_apb/sw/gpio_blink.c)
 
+## 보드 동작
+
+스위치로 동작 모드를 바꿉니다. 셋 다 같은 비트스트림입니다.
+
+| Mode 1 — GPIO LED | Mode 2 — FND 카운터 | Mode 3 — UART 루프백 |
+|---|---|---|
+| ![GPIO LED](img/mode1_gpio_led.gif) | ![FND 카운터](img/mode2_fnd_counter.gif) | ![UART 루프백](img/mode3_uart_loopback.gif) |
+| 스위치 입력이 LED 에 실시간 반영 | 10000 카운터 · 리셋 입력 · 부팅 LED 와 FND 초기화 | 4바이트 일괄 송신 · 1글자씩 송신 · 미등록 문자 소등 |
+
+Mode 3 의 **미등록 문자 소등**은 ASCII 변환 테이블에 없는 코드가 들어왔을 때의 동작입니다.
+FND 에 쓰레기 값을 띄우는 대신 해당 자리를 끄도록 정했습니다.
+
 ## 4단계 — 팀 프로젝트 SoC (4인, 2026-12-29 발표)
 
 Completer 를 **6개**로 늘려 SoC 를 구성했습니다. 4인 팀 프로젝트입니다.
